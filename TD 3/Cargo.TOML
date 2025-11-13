@@ -1,0 +1,17 @@
+[workspace]
+members = ["aggregator", "websocket_server", "loglyzer"]
+resolver = "2"
+[package]
+name = "loglyzer"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+clap = { version = "4.5.51", features = ["derive"] }
+regex = "1.12.2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1.0"
+prettytable = "0.10.0"
+rayon = "1.10"
+colored = "2.1"
+once_cell = "1.19"
