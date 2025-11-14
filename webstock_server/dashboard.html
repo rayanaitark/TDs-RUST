@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>📈 Real-Time Stock Prices</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; background: #0f172a; color: white; }
+    h1 { text-align: center; margin: 20px; }
+    #status { text-align: center; margin-bottom: 20px; }
+    .stock-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; }
+    .stock-card { background: #1e293b; padding: 20px; border-radius: 10px; width: 200px; text-align: center; }
+    .price { font-size: 24px; font-weight: bold; margin: 10px 0; }
+    .source { font-size: 12px; color: #94a3b8; }
+  </style>
+</head>
+<body>
+  <h1>Real-Time Stock Dashboard</h1>
+  <div id="status">Connecting...</div>
+  <div class="stock-grid" id="stocks"></div>
+
+  <script>
+    let ws;
+    const stocks = new Map();
+    const statusEl = document.getElementById('status');
+    const stocksEl = document.getElementById('stocks');
+
+    function connect() {
+      // 👇 Correction : port 9001
+      ws = new WebSocket('ws://127.0.0.1:9001');
+
+      ws.onopen = () => { statusEl.textContent = '🟢 Connected'; };
+
+      ws.onclose = () => {
+        statusEl.textContent = '🔴 Disconnected, retrying...';
+        setTimeout(connect, 3000);
+      };
+
+      ws.onmessage = (event) => {
+        const data = JSON.parse(event.data);
+
+        // Ignore message d'accueil
+        if (data.type === 'connected') return;
+
+        const key = `${data.symbol}-${data.source}`;
+        stocks.set(key, data);
+        render();
+      };
+    }
+
+    function render() {
+      const html = Array.from(stocks.values()).map(s => `
+        <div class="stock-card">
+          <div>${s.symbol}</div>
+          <div class="price">$${s.price.toFixed(2)}</div>
+          <div class="source">${s.source}</div>
+          <div>${new Date(s.timestamp * 1000).toLocaleTimeString()}</div>
+        </div>
+      `).join('');
+      stocksEl.innerHTML = html;
+    }
+
+    connect();
+  </script>
+</body>
+</html>

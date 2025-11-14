@@ -1,0 +1,5 @@
+2025-01-01 10:00:00 [INFO] Server started
+2025-01-01 10:00:01 [WARNING] High memory usage
+2025-01-01 10:00:02 [ERROR] Failed to connect to DB
+2025-01-01 10:00:03 [INFO] User login
+2025-01-01 10:00:04 [ERROR] Invalid token

@@ -1,5 +1,5 @@
 use clap::{Parser, ValueEnum};
-use colored::*;
+use colored::Colorize;
 use once_cell::sync::Lazy;
 use prettytable::{row, Table};
 use rayon::prelude::*;
@@ -14,10 +14,7 @@ use std::{
 };
 
 static LOG_RE: Lazy<Regex> = Lazy::new(|| {
-    Regex::new(
-        r"^(\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2})\s+\[(\w+)\]\s+(.+)$"
-    )
-    .unwrap()
+    Regex::new(r"^(\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2})\s+\[(\w+)\]\s+(.+)$").unwrap()
 });
 
 #[derive(Parser, Debug)]
@@ -105,6 +102,7 @@ fn read_logs_parallel(path: &PathBuf) -> Result<Vec<LogEntry>, std::io::Error> {
     let file = File::open(path)?;
     let reader = BufReader::new(file);
     let lines: Vec<String> = reader.lines().collect::<Result<_, _>>()?;
+
     Ok(lines
         .par_iter()
         .filter_map(|line| parse_line(line))
@@ -161,13 +159,16 @@ fn output_text(stats: &LogStats) {
 
     for (level, count) in &stats.by_level {
         let pct = (*count as f64 / stats.total as f64) * 100.0;
-        let color = match level.as_str() {
-            "Error" => "red",
-            "Warning" => "yellow",
-            _ => "white",
+
+        // couleurs
+        let colored_level = match level.as_str() {
+            "Error" => level.red().bold(),
+            "Warning" => level.yellow().bold(),
+            _ => level.white(),
         };
+
         table.add_row(row![
-            level.color(color),
+            colored_level,
             count.to_string(),
             format!("{:.1}%", pct)
         ]);
